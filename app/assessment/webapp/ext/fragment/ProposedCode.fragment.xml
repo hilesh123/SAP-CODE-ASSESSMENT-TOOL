@@ -1,0 +1,27 @@
+<core:FragmentDefinition
+  xmlns:core="sap.ui.core"
+  xmlns:m="sap.m"
+  xmlns:code="assessment.app.control">
+  <m:VBox>
+    <m:Text text="Generating..." class="codeViewer-empty" visible="{fixUi>/generating}" />
+    <m:Text text="{proposedCodeNotice}" class="codeViewer-empty"
+      visible="{= !${fixUi>/generating} &amp;&amp; ${fixResultReason} === 'No code change proposed.' }" />
+    <m:Text text="{fixNextAction}" class="codeViewer-empty"
+      visible="{= !${fixUi>/generating} &amp;&amp; ${fixResultReason} === 'No code change proposed.' &amp;&amp; !!${fixNextAction} }" />
+    <m:Text text="No code proposed yet" class="codeViewer-empty"
+      visible="{= !${fixUi>/generating} &amp;&amp; ${fixResultReason} !== 'No code change proposed.' &amp;&amp; !${proposedCodeDiff} &amp;&amp; !${proposedCodeSection} &amp;&amp; !${proposedCode} }" />
+    <m:Text text="Changes (diff)" class="proposedCode-label"
+      visible="{= !${fixUi>/generating} &amp;&amp; ${fixResultReason} !== 'No code change proposed.' &amp;&amp; !!${proposedCodeDiff} }" />
+    <code:CodeViewer code="{proposedCodeDiff}"
+      copyLabel="Copy diff" visible="{= !${fixUi>/generating} &amp;&amp; ${fixResultReason} !== 'No code change proposed.' &amp;&amp; !!${proposedCodeDiff} }" />
+    <m:Text text="Full proposed program" class="proposedCode-label"
+      visible="{= !${fixUi>/generating} &amp;&amp; ${fixResultReason} !== 'No code change proposed.' &amp;&amp; !!${proposedCode} }" />
+    <code:CodeViewer code="{proposedCode}" copyLabel="Copy full program"
+      visible="{= !${fixUi>/generating} &amp;&amp; ${fixResultReason} !== 'No code change proposed.' &amp;&amp; !!${proposedCode} }" />
+    <m:Text text="Proposed code" class="proposedCode-label"
+      visible="{= !${fixUi>/generating} &amp;&amp; ${fixResultReason} !== 'No code change proposed.' &amp;&amp; !${proposedCode} &amp;&amp; !!${proposedCodeSection} }" />
+    <code:CodeViewer code="{proposedCodeSection}"
+      changedLines="{changedLines}" originalLineNumbers="{proposedCodeLineNumbers}"
+      visible="{= !${fixUi>/generating} &amp;&amp; ${fixResultReason} !== 'No code change proposed.' &amp;&amp; !${proposedCode} &amp;&amp; !!${proposedCodeSection} }" />
+  </m:VBox>
+</core:FragmentDefinition>

@@ -1,0 +1,9 @@
+<core:FragmentDefinition
+  xmlns:core="sap.ui.core"
+  xmlns:code="assessment.app.control">
+  <code:CodeViewer
+    code="{sourceCode}"
+    issueLine="{line}"
+    issueEndLine="{endLine}"
+    issueLines="{issueLines}" />
+</core:FragmentDefinition>

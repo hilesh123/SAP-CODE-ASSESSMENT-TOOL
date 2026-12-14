@@ -1,0 +1,10 @@
+REPORT ZEMPLOYEE_UPDATE.
+UPDATE ZEMPLOYEE1
+  SET DEPARTMENT = 'HR'
+  WHERE EMP_ID = '10002'.
+
+IF SY-SUBRC = 0.
+  WRITE 'Employee updated successfully'.
+ELSE.
+  WRITE 'Employee not found'.
+ENDIF.

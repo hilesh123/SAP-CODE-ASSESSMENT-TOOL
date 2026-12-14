@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Code Assessment</title>
+    <style>
+      html, body {
+        margin: 0;
+        height: 100%;
+      }
+
+      #container {
+        height: 100vh;
+        min-height: 100vh;
+      }
+
+      #container-uiarea, #container-uiarea > div, #container-uiarea > div > div {
+        height: 100%;
+      }
+    </style>
+    <script
+      id="sap-ui-bootstrap"
+      src="https://ui5.sap.com/resources/sap-ui-core.js"
+      data-sap-ui-async="true"
+      data-sap-ui-compat-version="edge"
+      data-sap-ui-on-init="module:sap/ui/core/ComponentSupport"
+      data-sap-ui-resourceroots='{"assessment.app":"./"}'
+      data-sap-ui-theme="sap_horizon">
+    </script>
+  </head>
+  <body class="sapUiBody">
+    <div data-sap-ui-component data-name="assessment.app" data-id="container"></div>
+  </body>
+</html>

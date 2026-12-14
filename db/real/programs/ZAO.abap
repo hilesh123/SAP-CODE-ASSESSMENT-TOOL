@@ -1,0 +1,25 @@
+REPORT ZAO.
+
+data:
+      A TYPE I VALUE 20 ,
+      B TYPE I VALUE 5 ,
+      SUM TYPE I ,
+      PRODUCT TYPE I ,
+      DIFFRENCE TYPE I ,
+      QUOTIENT TYPE I ,
+      REMAINDER TYPE I .
+
+SUM = A + B .
+WRITE : / SUM .
+
+PRODUCT = A - B .
+WRITE : / PRODUCT .
+
+DIFFRENCE = A * B .
+WRITE : / DIFFRENCE .
+
+QUOTIENT = A  / B .
+WRITE : / QUOTIENT .
+
+REMAINDER = A MOD B .
+WRITE : / REMAINDER .

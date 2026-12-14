@@ -1,0 +1,67 @@
+REPORT YIDAACTP .
+*
+INCLUDE YIDACON1.                          "constants system/clients
+INCLUDE YIDACON2.                          "constants system/clients
+*
+TABLES:    YIT_DATYP,
+           YIS_DATYP_TABLES,
+           DD09L.
+DATA:      FLAG_PROTOKOLL  LIKE DD09L-PROTOKOLL     VALUE 'X'.
+DATA:      TAB_DATYP       LIKE YIT_DATYP OCCURS 0 WITH HEADER LINE.
+DATA:      FLD_LNG         LIKE SY-FLENG.
+DATA:      LOC_WA          LIKE DTYP_NOTAB.
+FIELD-SYMBOLS: <FS1>.
+
+* activate protocoll flag in originalsystem
+* deactivate protocoll flag in other systems
+IF NOT SY-SYSID = CONST_ORIGINAL_SYSTEM.
+  CLEAR FLAG_PROTOKOLL.
+ENDIF.
+SELECT * FROM YIT_DATYP INTO TABLE TAB_DATYP.
+DESCRIBE FIELD DTYP_NOTAB LENGTH FLD_LNG.
+LOOP AT TAB_DATYP INTO YIT_DATYP.
+  NAME_APPLTAB-DTYP-DATYP = YIT_DATYP-DATYP.
+  ASSIGN (NAME_APPLTAB-DTYP) TO <FS1>.
+  YIS_DATYP_TABLES = <FS1>.
+  MOVE-CORRESPONDING YIS_DATYP_TABLES TO YIT_DATYP.
+  UPDATE YIT_DATYP.
+  WHILE YIS_DATYP_TABLES <> SPACE.
+    LOC_WA = YIS_DATYP_TABLES.
+    SHIFT YIS_DATYP_TABLES LEFT BY FLD_LNG PLACES.
+    CHECK LOC_WA-DTAB_NAME <> SPACE.
+    CHECK LOC_WA-TLOG_FLAG <> SPACE.
+    PERFORM PROTOCOL_SET_RESET USING LOC_WA-DTAB_NAME FLAG_PROTOKOLL.
+  ENDWHILE.
+ENDLOOP.
+*----------------------------------------------------------------------*
+*    form protocol_set_reset
+*----------------------------------------------------------------------*
+FORM PROTOCOL_SET_RESET USING P_TABNAME        LIKE YIT_DATYP-DATAB01
+                              P_FLAG_PROTOKOLL LIKE DD09L-PROTOKOLL.
+*
+  DATA  LOC_DEVICE    LIKE  SPRWR-DEVICE          VALUE  'T'.
+  DATA  LOC_ACT_MODE  LIKE  DDREFSTRUC-MODE       VALUE  '1'.
+  DATA  LOC_CNV_ORDER LIKE  DDREFSTRUC-CNV_ORDER.
+  DATA: BEGIN OF LOC_ACTPROTNAM,
+          PART1(18) TYPE C VALUE 'IDA_PROTOCOL_FLAG_',
+          TABNAME   LIKE YIT_DATYP-DATAB01,
+        END   OF LOC_ACTPROTNAM.
+  DATA  LOC_FLAG_CHANGE TYPE C.
+* ddic-entries technical feature
+  SELECT * FROM DD09L WHERE TABNAME = P_TABNAME.
+    CHECK DD09L-PROTOKOLL <> P_FLAG_PROTOKOLL.
+    DD09L-PROTOKOLL = P_FLAG_PROTOKOLL.
+    UPDATE DD09L.
+  ENDSELECT.
+* ddic-entries found / prot flag changed ?
+  CHECK SY-SUBRC IS INITIAL.
+* activate/deactivate technical features
+  LOC_ACTPROTNAM-TABNAME = P_TABNAME.
+  CALL FUNCTION 'DD_TABT_ACT'
+       EXPORTING
+            DEVICE        = LOC_DEVICE
+            PROTNAME      = LOC_ACTPROTNAM
+            TABNAME       = P_TABNAME
+            CNV_ORDER     = LOC_CNV_ORDER
+            ACT_MODE      = LOC_ACT_MODE.
+ENDFORM. "protocol_set_reset.

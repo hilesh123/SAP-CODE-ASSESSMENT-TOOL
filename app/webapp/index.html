@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finding Code Comparison</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main id="dashboard">
+    <aside>
+      <h1>Findings</h1>
+      <div id="findings"></div>
+    </aside>
+    <section id="detail">
+      <div id="detail-placeholder">Select a finding</div>
+      <div id="detail-content" hidden>
+        <div class="header">
+          <div>
+            <h1 id="finding-title"></h1>
+            <p id="finding-message"></p>
+            <button id="grade-badge" class="grade-badge" type="button" aria-haspopup="dialog" hidden></button>
+          </div>
+          <div class="header-actions">
+            <button id="fix-button" class="primary">Fix with agent</button>
+            <button id="approve-button" class="success" hidden>Approve</button>
+            <button id="reject-button" class="danger" hidden>Reject</button>
+            <div class="overflow">
+              <button id="overflow-button" aria-expanded="false" aria-haspopup="menu">•••</button>
+              <div id="overflow-menu" class="overflow-menu" role="menu" hidden>
+                <button id="delete-button" role="menuitem">Delete</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="status-progress" class="status-progress" aria-label="Finding status"></div>
+        <div id="fix-waiting" role="status" aria-live="polite" hidden></div>
+
+        <section id="ai-assessment" class="ai-assessment" aria-labelledby="ai-assessment-title">
+          <div class="ai-assessment-header">
+            <h2 id="ai-assessment-title">AI assessment</h2>
+          </div>
+          <div id="ai-assessment-grid" class="ai-assessment-grid"></div>
+          <strong id="proposed-code-heading" hidden>Proposed code</strong>
+          <div id="unverified-proposal" class="unverified-proposal" hidden>Unverified suggestion</div>
+          <pre id="proposed-code-block" class="proposed-code-block" hidden></pre>
+          <div id="ai-next-step"></div>
+          <details id="ai-details" hidden>
+            <summary>Details</summary>
+            <div id="ai-details-grid" class="ai-assessment-grid"></div>
+          </details>
+        </section>
+
+        <div id="comparison" hidden>
+          <div class="comparison-header">
+            <div>
+              <h2 id="reason"></h2>
+              <span id="change-count"></span>
+              <span id="before-after"></span>
+            </div>
+            <div class="toggle" role="group" aria-label="Diff layout">
+              <button id="side-button" class="active" data-mode="side">Side by side</button>
+              <button id="inline-button" data-mode="inline">Inline</button>
+            </div>
+          </div>
+          <div id="diff"></div>
+        </div>
+
+        <div class="decision">
+          <label for="comment">Comment (optional)</label>
+          <textarea id="comment" rows="2"></textarea>
+          <div class="decision-buttons"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="grade-popover" class="grade-popover" role="dialog" aria-modal="false" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="/assessment/webapp/control/FixResultUtils.js?v=20261210-1"></script>
+  <script src="./line-diff.js?v=20261210-1"></script>
+  <script src="./app.js?v=20261214-1"></script>
+</body>
+</html>

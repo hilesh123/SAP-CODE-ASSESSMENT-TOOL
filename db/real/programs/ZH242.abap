@@ -1,0 +1,46 @@
+REPORT ZH242.
+*CALL FUNCTION '/1BCDWB/SF00000290'.
+
+*DATA : v_sub type RS38L_FNAM.
+*CALL FUNCTION 'SSF_FUNCTION_MODULE_NAME'
+*  EXPORTING
+*    FORMNAME                 = 'ZH244'
+*
+* IMPORTING
+*   FM_NAME                  = V_SUB.
+
+* IF V_SUB IS NOT INITIAL.
+*
+*   CALL FUNCTION V_SUB.
+*
+*
+*   ENDIF.
+
+   DATA : v_sub type RS38L_FNAM.
+CALL FUNCTION 'SSF_FUNCTION_MODULE_NAME'
+  EXPORTING
+    FORMNAME                 = 'ZH244'
+
+ IMPORTING
+   FM_NAME                  = V_SUB.
+   IF V_SUB IS NOT INITIAL.
+
+
+*     DATA wa_ctr TYPE SSFCTRLOP.
+     DATA v_p TYPE SSFCOMPOP.
+    V_P-TDARMOD = 'X'.
+
+     DATA wa_ctr TYPE SSFCTRLOP.
+
+   wa_ctr-NO_DIALOG = 'X'.
+   wa_ctr-PREVIEW = 'X'.
+ CALL FUNCTION V_SUB
+   EXPORTING
+     CONTROL_PARAMETERS = wa_ctr
+     OUTPUT_OPTIONS = V_P.
+
+
+
+
+   ENDIF.
+ .

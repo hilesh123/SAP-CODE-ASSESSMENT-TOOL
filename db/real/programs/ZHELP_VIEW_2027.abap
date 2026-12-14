@@ -1,0 +1,5 @@
+REPORT ZHELP_VIEW_2027.
+
+TABLES ekpo.
+
+SELECT-OPTIONS : sbukrs FOR ekpo-bukrs.

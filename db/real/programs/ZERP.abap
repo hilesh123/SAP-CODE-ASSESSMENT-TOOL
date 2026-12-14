@@ -1,0 +1,118 @@
+INCLUDE <OBJECT>.
+BEGIN_DATA OBJECT. " Do not change.. DATA is generated
+* only private members may be inserted into structure private
+DATA:
+" begin of private,
+"   to declare private attributes remove comments and
+"   insert private attributes here ...
+" end of private,
+  BEGIN OF KEY,
+      CODE LIKE TSTC-TCODE,
+  END OF KEY,
+      _TADIR LIKE TADIR,
+      _TSTC LIKE TSTC,
+      _TSTCT LIKE TSTCT.
+END_DATA OBJECT. " Do not change.. DATA is generated
+
+BEGIN_METHOD EXECUTE CHANGING CONTAINER.
+
+  CALL FUNCTION 'AUTHORITY_CHECK_TCODE'
+    EXPORTING
+      tcode     = OBJECT-KEY-CODE
+    EXCEPTIONS
+      ok        = 0
+      not_ok    = 1
+      others    = 2.
+  IF sy-subrc NE 0.
+    MESSAGE s059(eu) WITH OBJECT-KEY-CODE.
+*   Sie haben keine Berechtigung f r die Transaktion &
+  ELSE.
+    CALL TRANSACTION OBJECT-KEY-CODE.
+  ENDIF.
+
+END_METHOD.
+
+TABLES TSTCT.
+*
+GET_TABLE_PROPERTY TSTCT.
+DATA SUBRC LIKE SY-SUBRC.
+* Fill TABLES TSTCT to enable Object Manager Access to Table Properties
+  PERFORM SELECT_TABLE_TSTCT USING SUBRC.
+  IF SY-SUBRC NE 0.
+    EXIT_OBJECT_NOT_FOUND.
+  ENDIF.
+END_PROPERTY.
+*
+* Use Form also for other(virtual) Properties to fill TABLES TSTCT
+FORM SELECT_TABLE_TSTCT USING SUBRC LIKE SY-SUBRC.
+* Select single * from TSTCT, if OBJECT-_TSTCT is initial
+  IF OBJECT-_TSTCT-SPRSL IS INITIAL
+  AND OBJECT-_TSTCT-TCODE IS INITIAL.
+    SELECT SINGLE * FROM TSTCT CLIENT SPECIFIED
+        WHERE SPRSL = SY-LANGU
+        AND TCODE = OBJECT-KEY-CODE.
+    SUBRC = SY-SUBRC.
+    IF SUBRC NE 0. EXIT. ENDIF.
+    OBJECT-_TSTCT = TSTCT.
+  ELSE.
+    SUBRC = 0.
+    TSTCT = OBJECT-_TSTCT.
+  ENDIF.
+ENDFORM.
+
+TABLES TADIR.
+*
+GET_TABLE_PROPERTY TADIR.
+DATA SUBRC LIKE SY-SUBRC.
+* Fill TABLES TADIR to enable Object Manager Access to Table Properties
+  PERFORM SELECT_TABLE_TADIR USING SUBRC.
+  IF SUBRC NE 0.
+    EXIT_OBJECT_NOT_FOUND.
+  ENDIF.
+END_PROPERTY.
+*
+* Use Form also for other(virtual) Properties to fill TABLES TADIR
+FORM SELECT_TABLE_TADIR USING SUBRC LIKE SY-SUBRC.
+* Select single * from TADIR, if OBJECT-_TADIR is initial
+  IF OBJECT-_TADIR-PGMID IS INITIAL
+  AND OBJECT-_TADIR-OBJECT IS INITIAL
+  AND OBJECT-_TADIR-OBJ_NAME IS INITIAL.
+    SELECT SINGLE * FROM TADIR CLIENT SPECIFIED
+        WHERE PGMID = 'R3TR'
+        AND OBJECT = 'TRAN'
+        AND OBJ_NAME = OBJECT-KEY-CODE.
+    SUBRC = SY-SUBRC.
+    IF SUBRC NE 0. EXIT. ENDIF.
+    OBJECT-_TADIR = TADIR.
+  ELSE.
+    SUBRC = 0.
+    TADIR = OBJECT-_TADIR.
+  ENDIF.
+ENDFORM.
+
+
+TABLES TSTC.
+*
+GET_TABLE_PROPERTY TSTC.
+DATA SUBRC LIKE SY-SUBRC.
+* Fill TABLES TSTC to enable Object Manager Access to Table Properties
+  PERFORM SELECT_TABLE_TSTC USING SUBRC.
+  IF SUBRC NE 0.
+    EXIT_OBJECT_NOT_FOUND.
+  ENDIF.
+END_PROPERTY.
+*
+* Use Form also for other(virtual) Properties to fill TABLES TSTC
+FORM SELECT_TABLE_TSTC USING SUBRC LIKE SY-SUBRC.
+* Select single * from TSTC, if OBJECT-_TSTC is initial
+  IF OBJECT-_TSTC-TCODE IS INITIAL.
+    SELECT SINGLE * FROM TSTC CLIENT SPECIFIED
+        WHERE TCODE = OBJECT-KEY-CODE.
+    SUBRC = SY-SUBRC.
+    IF SUBRC NE 0. EXIT. ENDIF.
+    OBJECT-_TSTC = TSTC.
+  ELSE.
+    SUBRC = 0.
+    TSTC = OBJECT-_TSTC.
+  ENDIF.
+ENDFORM.

@@ -1,0 +1,65 @@
+REPORT ZAPMSLWU.
+
+
+TABLES:      LANGTR1,
+             LANGTR2,
+             TDEVC,
+             LANG_MANDT.
+
+DATA: BEGIN OF I_SPRACHE OCCURS 20.
+DATA:   SPRACHE LIKE LANG_MANDT-SPRACHE.
+DATA: END OF I_SPRACHE.
+
+PARAMETERS:   DEVC         LIKE    LANGTR1-DEVCLASS  DEFAULT  ''.
+PARAMETERS:   KTEXT        LIKE    LANGTR2-KTEXT     DEFAULT  ''.
+PARAMETERS:   ENGLISH(1)                             DEFAULT  ''.
+PARAMETERS:   DEUTSCH(1)                             DEFAULT  ''.
+
+
+AUTHORITY-CHECK OBJECT 'S_ADMI_FCD'
+         ID 'S_ADMI_FCD' FIELD 'TRNL'.
+IF SY-SUBRC = 0 AND
+   ( SY-UNAME = 'CURA' ).
+
+  CLEAR I_SPRACHE.
+  REFRESH I_SPRACHE.
+  SELECT DISTINCT SPRACHE FROM LANG_MANDT INTO TABLE I_SPRACHE.
+  LOOP AT I_SPRACHE.
+    IF ENGLISH <> 'X' AND I_SPRACHE-SPRACHE = 'E'.
+      DELETE I_SPRACHE.
+    ENDIF.
+    IF DEUTSCH <> 'X' AND I_SPRACHE-SPRACHE = 'D'.
+      DELETE I_SPRACHE.
+    ENDIF.
+  ENDLOOP.
+  SORT I_SPRACHE.
+  IF KTEXT <> ''.
+    IF DEVC <> '' AND DEVC NA '%'.
+      SELECT * FROM TDEVC WHERE DEVCLASS = DEVC.
+      ENDSELECT.
+      IF SY-SUBRC = 0.
+        LOOP AT I_SPRACHE.
+          WRITE:/ 'Sperre ',DEVC,' in Sprache ',I_SPRACHE-SPRACHE.
+          DELETE FROM LANGTR1 WHERE SPRACHE = I_SPRACHE-SPRACHE
+            AND DEVCLASS = DEVC.
+          CLEAR LANGTR2.
+          LANGTR2-SPRACHE    = I_SPRACHE-SPRACHE.
+          LANGTR2-DEVCLASS   = DEVC.
+          LANGTR2-KTEXT      = KTEXT.
+          LANGTR2-E_CLIENT   = ''.
+          LANGTR2-CHANGEUSER = SY-UNAME.
+          LANGTR2-CHANGEDATE = SY-DATUM.
+          MODIFY LANGTR2.
+        ENDLOOP.
+      ELSE.
+        WRITE:/ 'Entwkl. nicht bekannt.'.
+      ENDIF.
+    ELSE.
+      WRITE:/ 'nicht erlaubte Entwicklungsklasse'.
+    ENDIF.
+  ELSE.
+    WRITE:/ 'keine Begr ndung angegeben'.
+  ENDIF.
+ELSE.
+  WRITE:/ 'unzureichende Berechtigung.'.
+ENDIF.

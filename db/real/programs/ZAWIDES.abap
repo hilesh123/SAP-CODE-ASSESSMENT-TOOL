@@ -1,0 +1,67 @@
+*&---------------------------------------------------------------------*
+*& Include IDES                       Report IDES          *
+*& Author:                                                             *
+*&---------------------------------------------------------------------*
+
+REPORT   IDES                    .
+
+TABLES: BSEG, SKB1.
+
+PARAMETERS : P_BUKRS LIKE BSEG-BUKRS OBLIGATORY DEFAULT '1000',
+             P_BELNR LIKE BSEG-BELNR OBLIGATORY ,
+             P_GJAHR LIKE BSEG-GJAHR OBLIGATORY DEFAULT '1996',
+             TESTLAUF AS CHECKBOX DEFAULT 'X'.
+
+
+DATA: BEGIN OF ITAB OCCURS 10,
+BUKRS LIKE BSEG-BUKRS,
+BELNR LIKE BSEG-BELNR,
+GJAHR LIKE BSEG-GJAHR,
+BUZEI LIKE BSEG-BUZEI,
+HKONT LIKE BSEG-HKONT,
+FIPOS_ALT LIKE BSEG-FIPOS,
+FIPOS_NEU LIKE BSEG-FIPOS,
+END OF ITAB.
+
+SELECT * FROM BSEG WHERE
+BUKRS = P_BUKRS AND
+GJAHR = P_GJAHR AND
+BELNR = P_BELNR.
+
+MOVE BSEG-BUKRS TO ITAB-BUKRS.
+MOVE BSEG-GJAHR TO ITAB-GJAHR.
+MOVE BSEG-BELNR TO ITAB-BELNR.
+MOVE BSEG-BUZEI TO ITAB-BUZEI.
+MOVE BSEG-HKONT TO ITAB-HKONT.
+MOVE BSEG-FIPOS TO ITAB-FIPOS_ALT.
+
+*fipos aus skb1 holen und itab-fipos_neu zuordnen!
+SELECT * FROM SKB1 UP TO 1 ROWS WHERE BUKRS = BSEG-BUKRS
+                                  AND SAKNR = BSEG-HKONT.
+
+MOVE SKB1-FIPOS TO ITAB-FIPOS_NEU.
+
+IF TESTLAUF = SPACE.
+MOVE SKB1-FIPOS TO BSEG-FIPOS.
+UPDATE BSEG.
+ENDIF.
+
+ENDSELECT.
+
+
+APPEND ITAB.
+
+ENDSELECT.
+
+IF TESTLAUF <> SPACE.
+WRITE: 'Testlauf: folgende Finanzpositionen sind zu ersetzen:'.
+ELSE. WRITE: 'Folgende Finanzpositionen wurden ersetzt:'.
+ENDIF.
+
+WRITE:/ 'Buchungskr.  Gesch.jahr. Belegnummer   Position   Kontonummer'.
+WRITE: ' alte FIPOS  neue FIPOS'.
+
+LOOP AT ITAB.
+WRITE: / ITAB-BUKRS,14 ITAB-GJAHR,26 ITAB-BELNR,40 ITAB-BUZEI.
+WRITE:51 ITAB-HKONT, 63  ITAB-FIPOS_ALT, 80 ITAB-FIPOS_NEU.
+ENDLOOP.

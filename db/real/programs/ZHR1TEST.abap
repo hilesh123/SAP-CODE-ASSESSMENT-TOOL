@@ -1,0 +1,5 @@
+REPORT ZHR1TEST.
+DATA A TYPE C.
+A = 3.
+A = A + 1.
+WRITE: A.

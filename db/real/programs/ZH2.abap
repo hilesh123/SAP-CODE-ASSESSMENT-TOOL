@@ -1,0 +1,36 @@
+REPORT ZH2.
+
+
+DATA: LV_EMPID TYPE I,
+      LV_NAME  TYPE CHAR20,
+      LV_DEPT  TYPE CHAR15.
+
+START-OF-SELECTION.
+
+  LV_EMPID = 101.
+  LV_NAME  = 'RAVI'.
+  LV_DEPT  = 'IT'.
+
+  WRITE: / LV_EMPID, LV_NAME.
+  HIDE: LV_EMPID, LV_NAME, LV_DEPT.
+
+  LV_EMPID = 102.
+  LV_NAME  = 'KUMAR'.
+  LV_DEPT  = 'HR'.
+
+  WRITE: / LV_EMPID, LV_NAME.
+  HIDE: LV_EMPID, LV_NAME, LV_DEPT.
+
+  LV_EMPID = 103.
+  LV_NAME  = 'PRIYA'.
+  LV_DEPT  = 'FINANCE'.
+
+  WRITE: / LV_EMPID, LV_NAME.
+  HIDE: LV_EMPID, LV_NAME, LV_DEPT.
+
+AT LINE-SELECTION.
+
+  WRITE: / 'Employee Details'.
+  WRITE: / 'Employee ID:', LV_EMPID.
+  WRITE: / 'Employee Name:', LV_NAME.
+  WRITE: / 'Department:', LV_DEPT.

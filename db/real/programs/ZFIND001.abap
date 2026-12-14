@@ -1,0 +1,72 @@
+REPORT ZFIND001.
+* data -----------------------------------------------------------------
+TABLES:     TRDIR.
+DATA:       BEGIN OF LST_S_REPORT OCCURS 0,
+              LINE LIKE  RS38M-PROGRAMM,
+            END   OF LST_S_REPORT,
+            BEGIN OF LST_F_REPORT OCCURS 0,
+              LINE LIKE  RS38M-PROGRAMM,
+            END   OF LST_F_REPORT,
+            BEGIN OF TAB_REPORT OCCURS 0,
+              LINE(72) TYPE C,
+            END   OF TAB_REPORT.
+CONSTANTS:  LOC_LEFT  LIKE SY-FLENG VALUE 3.
+DATA:       LOC_FLENG LIKE SY-FLENG,
+            LOC_TFILL LIKE SY-TFILL,
+            FLG_FOUND.
+* report parameter -----------------------------------------------------
+SELECT-OPTIONS:  REPORT FOR LST_S_REPORT-LINE.
+PARAMETERS:      TSTRING(40) TYPE C.
+* programm -------------------------------------------------------------
+  IF REPORT[] IS INITIAL.
+    MESSAGE E001(CJ) WITH 'missing input'.
+    EXIT.
+  ENDIF.
+  IF TSTRING IS INITIAL.
+    MESSAGE E001(CJ) WITH 'missing input'.
+    EXIT.
+  ENDIF.
+  REFRESH: LST_F_REPORT, LST_S_REPORT.
+  SELECT NAME FROM TRDIR INTO TABLE LST_S_REPORT
+  WHERE NAME IN REPORT.
+  IF NOT SY-SUBRC IS INITIAL.
+    MESSAGE E001(CJ) WITH 'no report found'.
+    EXIT.
+  ENDIF.
+  LOOP AT LST_S_REPORT.
+    CLEAR FLG_FOUND.
+    REFRESH TAB_REPORT.
+    READ REPORT LST_S_REPORT INTO TAB_REPORT.
+    CHECK NOT TAB_REPORT[] IS INITIAL.
+    DESCRIBE TABLE TAB_REPORT LINES LOC_TFILL.
+    DO LOC_TFILL TIMES.
+      READ TABLE TAB_REPORT INDEX SY-INDEX.
+      SEARCH TAB_REPORT FOR TSTRING.
+      IF SY-SUBRC IS INITIAL.
+        FLG_FOUND = 'X'.
+        EXIT.
+      ENDIF.
+    ENDDO.
+    CHECK NOT FLG_FOUND IS INITIAL.
+    APPEND LST_S_REPORT TO LST_F_REPORT.
+  ENDLOOP. "at lst_report.
+* result list ----------------------------------------------------------
+  LOC_FLENG = LOC_LEFT.
+  WRITE AT LOC_FLENG TEXT-001.
+  SY-FLENG  = STRLEN( TEXT-001 ).
+  LOC_FLENG = LOC_LEFT + SY-FLENG.
+  WRITE AT LOC_FLENG TSTRING.
+  SY-FLENG  = STRLEN( TSTRING ).
+  LOC_FLENG = LOC_FLENG + SY-FLENG.
+  WRITE AT LOC_FLENG TEXT-002.
+  NEW-LINE.
+  LOC_FLENG = LOC_LEFT.
+  WRITE AT LOC_FLENG TEXT-003.
+  ULINE.
+  LOC_FLENG = LOC_LEFT + 2.
+  LOOP AT LST_F_REPORT.
+    WRITE AT LOC_FLENG LST_F_REPORT.
+    NEW-LINE.
+  ENDLOOP.
+  ULINE.
+* end ------------------------------------------------------------------

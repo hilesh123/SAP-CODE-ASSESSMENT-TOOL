@@ -1,0 +1,48 @@
+REPORT ZDS400_BUF_EX1 .
+
+data: it_dd09l like standard table of DD09L.
+data: it_t005  like standard table of T005.
+data: it_t100  like standard table of T100.
+data: it_zbuf1 like standard table of ZDS400_BUF1.
+
+* 1st selection:
+SELECT * FROM DD09L INTO TABLE IT_DD09L WHERE TABNAME = 'T000'.
+
+* 2nd selection:
+SELECT  * FROM T005 INTO TABLE IT_T005 WHERE LAND1 = 'GE'.
+
+* 3rd selection:
+SELECT * FROM ZDS400_BUF1 INTO TABLE IT_ZBUF1 WHERE
+        EBELN = '0000000001' AND EBELP = 10.
+
+* 4th selection:
+SELECT * FROM ZDS400_BUF1 INTO TABLE IT_ZBUF1 WHERE
+        EBELP = 10 AND ETENR = 100.
+
+* 5th selection:
+SELECT * FROM ZDS400_BUF1 INTO TABLE IT_ZBUF1 WHERE
+        EBELN = '0000000001' AND EBELP = 10 AND ETENR = 100.
+
+* 6th selection:
+SELECT * FROM ZDS400_BUF1 INTO TABLE IT_ZBUF1 WHERE
+        EBELN = '0000000001'.
+
+* 7th selection:
+SELECT * FROM ZDS400_BUF1 INTO TABLE IT_ZBUF1 BYPASSING BUFFER
+        WHERE EBELN = '0000000001' AND EBELP = 10 AND ETENR = 100.
+
+* 8th selection:
+SELECT * FROM T005 INTO TABLE IT_T005 WHERE LAND1 = 'GE'
+         ORDER BY MANDT LAND1.
+
+* 9th selection:
+SELECT * FROM T005 INTO TABLE IT_T005 WHERE LAND1 = 'GE'
+         ORDER BY PRIMARY KEY.
+
+* 10th selection:
+SELECT * FROM T100 INTO TABLE IT_T100
+          WHERE SPRSL = 'D'
+          AND ARBGB = 'BUS_ROUTING'
+          AND MSGNR = '000'.
+
+WRITE: 'FINISHED'.

@@ -1,0 +1,272 @@
+*****           Implementation of object type ZBUS7050             *****
+INCLUDE <OBJECT>.
+BEGIN_DATA OBJECT. " Do not change.. DATA is generated
+* only private members may be inserted into structure private
+DATA:
+" begin of private,
+"   to declare private attributes remove comments and
+"   insert private attributes here ...
+" end of private,
+  BEGIN OF KEY,
+      NUMBER LIKE VIQMEL-QMNUM,
+  END OF KEY,
+      FLAG(255),
+      CHANGENUMBER TYPE SWC_OBJECT.
+END_DATA OBJECT. " Do not change.. DATA is generated
+
+GET_PROPERTY CHANGENUMBER CHANGING CONTAINER.
+DATA:  L_SYSID        LIKE TBDLS-LOGSYS,
+       L_BORIDENT     LIKE BORIDENT,
+       L_LINKS_TAB    TYPE RELGRAPHLK OCCURS 0,
+       WA_L_LINKS_TAB TYPE RELGRAPHLK,
+       ECM            TYPE SWC_OBJECT.
+DATA:  ECM_ID         LIKE AENR-AENNR.
+CALL FUNCTION 'OWN_LOGICAL_SYSTEM_GET'
+  IMPORTING
+    OWN_LOGICAL_SYSTEM             = L_SYSID
+  EXCEPTIONS
+    OWN_LOGICAL_SYSTEM_NOT_DEFINED = 0.
+L_BORIDENT-OBJKEY   = OBJECT-KEY-NUMBER.
+L_BORIDENT-OBJTYPE  = 'BUS7050'.
+L_BORIDENT-LOGSYS   = L_SYSID.
+CALL FUNCTION 'SREL_GET_NEXT_RELATIONS'
+  EXPORTING
+    OBJECT         = L_BORIDENT
+    MAX_HOPS       = '01'
+  TABLES
+    LINKS          = L_LINKS_TAB
+  EXCEPTIONS
+    INTERNAL_ERROR = 1
+    OTHERS         = 2.
+LOOP AT L_LINKS_TAB INTO WA_L_LINKS_TAB.
+  ECM_ID = WA_L_LINKS_TAB-OBJKEY_B.
+  SWC_CREATE_OBJECT OBJECT-CHANGENUMBER 'ECM' ECM_ID.
+ENDLOOP.
+SWC_SET_ELEMENT CONTAINER 'CHANGENUMBER' OBJECT-CHANGENUMBER.
+
+END_PROPERTY.
+
+BEGIN_METHOD CREATEECN CHANGING CONTAINER.
+DATA:
+      L_DESCRIPTION TYPE QMEL-QMTXT.
+SWC_GET_ELEMENT CONTAINER 'Description' L_DESCRIPTION.
+CALL FUNCTION 'Z_CREATE_ECN'
+  EXPORTING
+    I_NOTIFICATION_ID = OBJECT-KEY-NUMBER
+    I_DESCRIPTION     = L_DESCRIPTION
+  EXCEPTIONS
+    OTHERS            = 01.
+CASE SY-SUBRC.
+  WHEN 0.            " OK
+  WHEN OTHERS.       " to be implemented
+ENDCASE.
+END_METHOD.
+
+GET_PROPERTY FLAG CHANGING CONTAINER.
+*  SWC_SET_ELEMENT CONTAINER 'flag' OBJECT-FLAG.
+data: WF_INITIATOR like wfsyst-agent,
+UNAME like sy-uname.
+DATA : wa LIKE qmel.
+SELECT SINGLE * FROM qmel INTO wa WHERE QMNUM = OBJECT-KEY-NUMBER.
+UNAME = wa-ERNAM.
+CALL FUNCTION 'ZSETFLAG'
+EXPORTING
+INITIATOR       =   UNAME
+WFID            =  'WS96000253'
+EXCEPTIONS
+FAILURE         = 1
+OTHERS          = 2
+.
+IF SY-SUBRC eq 0.
+swc_set_element container 'flag' 'X'.
+else.
+swc_set_element container 'flag' ' '.
+ENDIF.
+END_PROPERTY.
+
+BEGIN_METHOD SEND_MAIL CHANGING CONTAINER.
+TYPES rspar type standard table of RSPARAMS INITIAL SIZE 0.
+data rspar1 type rspar.
+data:WA like RSPARAMS,
+uname type uname.
+wait up to 5 seconds.
+CALL FUNCTION 'ZGET_AGENT'
+   EXPORTING
+    QMNUM              =  OBJECT-KEY-NUMBER
+  IMPORTING
+     UNAME              = uname
+* EXCEPTIONS
+*   NOBODY_FOUND       = 1
+*   OTHERS             = 2
+.
+IF SY-SUBRC <> 0.
+* MESSAGE ID SY-MSGID TYPE SY-MSGTY
+*         WITH SY-MSGV1 SY-MSGV2 SY-
+ENDIF.
+WA-SELNAME = 'P_JOBSUF'.
+WA-KIND = 'P'.
+*WA-SIGN =
+*WA-OPTION =
+WA-LOW = '2'.
+*WA-HIGH =
+APPEND WA TO rspar1.
+
+WA-SELNAME = 'P_TASKS'.
+WA-KIND = 'S'.
+WA-SIGN = 'I'.
+WA-OPTION = 'EQ'.
+WA-LOW = 'TS96000163'.
+*WA-HIGH =
+APPEND WA TO rspar1.
+
+WA-SELNAME = 'P_NEW'.
+WA-KIND = 'P'.
+*WA-SIGN =
+*WA-OPTION =
+WA-LOW = 'X'.
+*WA-HIGH =
+APPEND WA TO rspar1.
+
+WA-SELNAME = 'X_N14ALL'.
+WA-KIND = 'P'.
+*WA-SIGN =
+*WA-OPTION =
+WA-LOW = 'X'.
+*WA-HIGH =
+APPEND WA TO rspar1.
+
+WA-SELNAME = 'X_14ALL'.
+WA-KIND = 'P'.
+*WA-SIGN =
+*WA-OPTION =
+WA-LOW = ' '.
+*WA-HIGH =
+APPEND WA TO rspar1.
+
+WA-SELNAME = 'X_SC_EXE'.
+WA-KIND = 'P'.
+*WA-SIGN =
+*WA-OPTION =
+WA-LOW = 'X'.
+*WA-HIGH =
+APPEND WA TO rspar1.
+
+WA-SELNAME = 'P_S_NAC'.
+WA-KIND = 'P'.
+*WA-SIGN =
+*WA-OPTION =
+WA-LOW = 'SWU_NOTIF'.
+*WA-HIGH =
+APPEND WA TO rspar1.
+
+WA-SELNAME = 'P_S_NAN'.
+WA-KIND = 'P'.
+*WA-SIGN =
+*WA-OPTION =
+WA-LOW = '001'.
+*WA-HIGH =
+APPEND WA TO rspar1.
+
+WA-SELNAME = 'P_PROL'.
+WA-KIND = 'P'.
+*WA-SIGN =
+*WA-OPTION =
+WA-LOW = 'SWU_NOTIF_PROLOG1'.
+*WA-HIGH =
+APPEND WA TO rspar1.
+
+WA-SELNAME = 'P_EPIL'.
+WA-KIND = 'P'.
+*WA-SIGN =
+*WA-OPTION =
+WA-LOW = 'SWU_NOTIF_EPILOG1'.
+*WA-HIGH =
+APPEND WA TO rspar1.
+
+WA-SELNAME = 'P_USER'.
+WA-KIND = 'P'.
+*WA-SIGN =
+*WA-OPTION =
+WA-LOW = uname.
+*WA-HIGH =
+APPEND WA TO rspar1.
+
+WA-SELNAME = 'X_ERR_TR'.
+WA-KIND = 'P'.
+*WA-SIGN =
+*WA-OPTION =
+WA-LOW = ' '.
+*WA-HIGH =
+APPEND WA TO rspar1.
+
+WA-SELNAME = 'X_ALW_TR'.
+WA-KIND = 'P'.
+*WA-SIGN =
+*WA-OPTION =
+WA-LOW = 'X'.
+*WA-HIGH =
+APPEND WA TO rspar1.
+
+data: date type sy-datum,
+time type sy-uzeit,
+time1 type sy-uzeit.
+date = sy-datum.
+time = sy-uzeit.
+time1 = time - 10.
+
+if time < '000010'.
+date = sy-datum - 1.
+endif.
+
+WA-SELNAME = 'P_FROMD'.
+WA-KIND = 'P'.
+*WA-SIGN =
+*WA-OPTION =
+WA-LOW = date.
+*WA-HIGH =
+APPEND WA TO rspar1.
+
+WA-SELNAME = 'P_FROMT'.
+WA-KIND = 'P'.
+*WA-SIGN =
+*WA-OPTION =
+WA-LOW = time1.
+*WA-HIGH =
+APPEND WA TO rspar1.
+
+submit RSWUWFML2 WITH SELECTION-TABLE rspar1 EXPORTING LIST TO MEMORY
+and return.
+
+END_METHOD.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

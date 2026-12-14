@@ -1,0 +1,47 @@
+REPORT ZHC2.
+CLASS LCL_EMPLOYEE DEFINITION.
+  PUBLIC SECTION.
+    METHODS : SET_EMPLOYEE IMPORTING I_EMPID TYPE I I_ENAME TYPE C I_SALARY TYPE P,
+      DISPLAY_EMPLOYEE.
+
+  PRIVATE SECTION.
+    DATA : EMP_ID   TYPE I,
+           EMP_NAME TYPE C LENGTH 20,
+           SALARY   TYPE P DECIMALS 2.
+
+ENDCLASS.
+
+CLASS LCL_EMPLOYEE IMPLEMENTATION.
+
+  METHOD SET_EMPLOYEE.
+    IF I_EMPID < 0.
+      WRITE :/ 'invalid employee id'.
+    ELSEIF I_ENAME IS INITIAL.
+      WRITE :/ 'employee name cannot be empty'.
+    ELSEIF I_SALARY < 0.
+      WRITE :/ 'employee salary must be greater than zero'.
+    ELSE.
+      EMP_ID = I_EMPID.
+      EMP_NAME = I_ENAME.
+      SALARY = I_SALARY.
+    ENDIF.
+
+  ENDMETHOD.
+
+  METHOD DISPLAY_EMPLOYEE.
+    WRITE :/ 'employee id     :',EMP_ID,
+           / 'employee name   :',EMP_NAME,
+           / 'employee salary :',SALARY.
+
+  ENDMETHOD.
+ENDCLASS.
+
+PARAMETERS : P_ID     TYPE I DEFAULT 101,
+             P_NAME   TYPE C LENGTH 20 DEFAULT 'Harshini',
+             P_SALARY TYPE P DECIMALS 2 DEFAULT 25000.
+
+START-OF-SELECTION.
+  DATA(OB) = NEW LCL_EMPLOYEE( ).
+
+  OB->SET_EMPLOYEE( I_EMPID = P_ID I_ENAME = P_NAME I_SALARY = P_SALARY ).
+  OB->DISPLAY_EMPLOYEE( ).

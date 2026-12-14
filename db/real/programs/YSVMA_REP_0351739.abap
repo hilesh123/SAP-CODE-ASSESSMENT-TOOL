@@ -1,0 +1,34 @@
+*********************************************************************
+*                                                                   *
+*      This file has been generated. Never change it manually!      *
+*                                                                   *
+*********************************************************************
+
+REPORT YSVMA_rep_0351739 LINE-SIZE 136.
+
+TABLES YSVMA_dochd.
+
+PARAMETERS: xtest AS CHECKBOX DEFAULT 'X'.
+
+*Local variables
+DATA: lv_ts TYPE cacstimestamp.
+
+*DB Conversion get the timestamp for database changes
+CALL FUNCTION 'YSVMA_DB_UPDATE_TS_GET'
+  IMPORTING
+    ev_timestamp = lv_ts.
+
+IF xtest = 'X'.
+  SELECT COUNT( * ) FROM YSVMA_dochd
+                    INTO sy-tabix
+                    WHERE    doc_type   = '0'
+                         AND status_pos = space.
+  WRITE:/ sy-tabix, text-001.
+ELSE.
+  UPDATE YSVMA_dochd "DBC_OK
+    SET   status_pos = '1'
+          upd_timestamp = lv_ts
+    WHERE doc_type   = '0'
+    AND   status_pos = space.
+  WRITE:/ sy-dbcnt, text-002.
+ENDIF.

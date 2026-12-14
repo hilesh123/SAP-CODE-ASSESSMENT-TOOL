@@ -1,0 +1,24 @@
+REPORT ZEMATEST.
+
+TABLES: ICON.
+DATA:   XICON LIKE ICON-ID,
+        FIRST.
+SELECT        * FROM  ICON.
+ XICON = ICON-ID.
+ FIRST = XICON(1).
+ SHIFT XICON.
+ SKIP.
+ WRITE: / ICON-ID,
+          FIRST,
+          XICON,
+          ICON-NAME,
+          ICON-OLENG,
+          ICON-BUTTON,
+          ICON-STATUS,
+          ICON-MESSAGE,
+          ICON-FUNCTION,
+          ICON-TEXTFIELD,
+          ICON-INTERNAL,
+          ICON-LOCKED.
+
+ENDSELECT.

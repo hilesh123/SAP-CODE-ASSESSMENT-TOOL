@@ -1,0 +1,49 @@
+REPORT ZCATTDEL.
+
+TABLES: CATA.
+DATA: BEGIN OF CATA_INT OCCURS 0.
+     INCLUDE STRUCTURE CATA.
+DATA: END OF CATA_INT.
+
+
+DATA: BEGIN OF CATTAB OCCURS 0.
+     INCLUDE STRUCTURE CATFS.
+DATA: END OF CATTAB.
+DATA: LVNR1 LIKE CATK-LVORN.
+SELECT * FROM CATA INTO CATA_INT
+         WHERE ABLNR LIKE 'S11%' AND
+               MODEL = ' '.
+APPEND CATA_INT.
+ENDSELECT.
+BREAK HEISSELMANN.
+LOOP AT CATA_INT.
+READ TABLE CATTAB INDEX 1.
+CATTAB-ABLNR =
+CATTAB-PAR01 = CATA_INT-ABLNR.
+APPEND CATTAB.
+BREAK HEISSELMANN.
+* write: / cata_int-ablnr.
+
+
+CALL FUNCTION 'CAT_START'
+   EXPORTING
+*         INTR    = ' '
+*         KTXT    = ' '
+*         LMAX    = 000000
+*         MODE    = 'N'
+    PROT    = 'S'
+*         VORG    = ' '
+*         RFCD    = ' '
+*         RF2D    = ' '
+*         PKNZ    = ' '
+*    IMPORTING
+         LVNR    = LVNR1
+     TABLES
+          KEYTAB  = CATTAB
+*         PARTAB  =
+     EXCEPTIONS
+          OTHERS  = 1.
+
+ENDLOOP.
+
+*write: / cata-ablnr.

@@ -1,0 +1,15 @@
+REPORT YPENNA_DEMO_SELECT_1.
+
+*WRITE /: 'PENNA'.
+*
+*WRITE /: 'ABAP'.
+
+
+WRITE : 'PENNA'.
+
+WRITE : 'ABAP'.
+
+
+WRITE : 'JAVA'.
+
+WRITE : 'SQL'.

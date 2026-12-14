@@ -1,0 +1,195 @@
+{
+  "_version": "1.32.0",
+  "sap.app": {
+    "id": "assessment.app",
+    "type": "application",
+    "title": "Code Assessment",
+    "dataSources": {
+      "mainService": {
+        "uri": "/mock-assessment/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true
+    }
+  },
+  "sap.ui5": {
+    "resources": {
+      "css": [
+        {
+          "uri": "css/CodeComparison.css"
+        }
+      ]
+    },
+    "extends": {
+      "extensions": {
+        "sap.ui.controllerExtensions": {
+          "sap.fe.templates.ObjectPage.ObjectPageController": {
+            "controllerName": "assessment.app.ext.controller.FindingObjectPageV20261210"
+          }
+        }
+      }
+    },
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.fe.templates": {},
+        "sap.m": {},
+        "sap.ui.core": {}
+      }
+    },
+    "models": {
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true
+        }
+      }
+    },
+    "routing": {
+      "routes": [
+        {
+          "name": "MockObjectList",
+          "pattern": ":?query:",
+          "target": "MockObjectList"
+        },
+        {
+          "name": "MockObjectObjectPage",
+          "pattern": "MockObject({key}):?query:",
+          "target": "MockObjectObjectPage"
+        },
+        {
+          "name": "CoreFindingObjectPage",
+          "pattern": "MockObject({key})/coreFindings({key2}):?query:",
+          "target": "FindingObjectPage"
+        },
+        {
+          "name": "AtcFindingObjectPage",
+          "pattern": "MockObject({key})/atcFindings({key2}):?query:",
+          "target": "FindingObjectPage"
+        },
+        {
+          "name": "PerformanceFindingObjectPage",
+          "pattern": "MockObject({key})/perfFindings({key2}):?query:",
+          "target": "FindingObjectPage"
+        },
+        {
+          "name": "SecurityFindingObjectPage",
+          "pattern": "MockObject({key})/secFindings({key2}):?query:",
+          "target": "FindingObjectPage"
+        }
+      ],
+      "targets": {
+        "MockObjectList": {
+          "type": "Component",
+          "id": "MockObjectList",
+          "name": "sap.fe.templates.ListReport",
+          "options": {
+            "settings": {
+              "contextPath": "/MockObject",
+              "variantManagement": "Page",
+              "initialLoad": "Enabled",
+              "navigation": {
+                "MockObject": {
+                  "detail": {
+                    "route": "MockObjectObjectPage"
+                  }
+                }
+              },
+              "share": {
+                "showSendEmail": false,
+                "showShareInWorkzone": false,
+                "showSaveAsTile": false,
+                "teams": {
+                  "showMsTeamsOptions": false
+                },
+                "showCollaborationManager": false
+              }
+            }
+          }
+        },
+        "MockObjectObjectPage": {
+          "type": "Component",
+          "id": "MockObjectObjectPage",
+          "name": "sap.fe.templates.ObjectPage",
+          "options": {
+            "settings": {
+              "contextPath": "/MockObject",
+              "navigation": {
+                "coreFindings": {
+                  "detail": {
+                    "route": "CoreFindingObjectPage"
+                  }
+                },
+                "atcFindings": {
+                  "detail": {
+                    "route": "AtcFindingObjectPage"
+                  }
+                },
+                "perfFindings": {
+                  "detail": {
+                    "route": "PerformanceFindingObjectPage"
+                  }
+                },
+                "secFindings": {
+                  "detail": {
+                    "route": "SecurityFindingObjectPage"
+                  }
+                }
+              },
+              "share": {
+                "showSendEmail": false,
+                "showShareInWorkzone": false,
+                "showSaveAsTile": false,
+                "teams": {
+                  "showMsTeamsOptions": false
+                },
+                "showCollaborationManager": false
+              }
+            }
+          }
+        },
+        "FindingObjectPage": {
+          "type": "Component",
+          "id": "FindingObjectPage",
+          "name": "sap.fe.templates.ObjectPage",
+          "options": {
+            "settings": {
+              "contextPath": "/Finding",
+              "content": {
+                "body": {
+                  "sections": {
+                    "FindingPanels": {
+                      "template": "assessment.app.ext.fragment.FindingPanels",
+                      "title": ""
+                    }
+                  }
+                }
+              },
+              "share": {
+                "showSendEmail": false,
+                "showShareInWorkzone": false,
+                "showSaveAsTile": false,
+                "teams": {
+                  "showMsTeamsOptions": false
+                },
+                "showCollaborationManager": false
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

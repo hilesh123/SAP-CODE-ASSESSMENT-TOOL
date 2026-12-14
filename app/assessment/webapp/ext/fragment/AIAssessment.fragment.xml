@@ -1,0 +1,21 @@
+<core:FragmentDefinition
+  xmlns:core="sap.ui.core"
+  xmlns:m="sap.m"
+  xmlns:ui="assessment.app.control">
+  <m:VBox>
+    <ui:AssessmentField label="Status" value="{fixResultStatus}" badge="true" />
+    <ui:AssessmentField label="What we found" value="{aiChange}" exclude="{message}" />
+    <ui:AssessmentField label="Next step" value="{aiRecommendation}" nextAction="{fixNextAction}"
+      evidence="{= (${aiChange} || '') + ' ' + (${aiAssumed} || '') + ' ' + (${proposedCode} || '') + ' ' + (${proposedCodeDiff} || '') }" useNextStep="true" />
+    <m:Panel headerText="More info" expandable="true" expanded="false">
+      <ui:AssessmentField label="Risk" value="{aiRisk}" category="true" />
+      <ui:AssessmentField label="Verification" value="{aiVerified}" />
+      <ui:AssessmentField label="Assumptions" value="{aiAssumed}" />
+      <ui:AssessmentField label="Confidence" value="{aiConfidence}" category="true" />
+      <ui:AssessmentField label="Confidence reason" value="{aiConfidenceReason}" />
+      <ui:AssessmentField label="Program purpose" value="{programPurpose}" />
+      <ui:AssessmentField label="Retirement evidence" value="{retirementEvidence}" />
+      <ui:AssessmentField label="Owner questions" value="{ownerQuestions}" />
+    </m:Panel>
+  </m:VBox>
+</core:FragmentDefinition>

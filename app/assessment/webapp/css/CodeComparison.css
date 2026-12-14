@@ -1,0 +1,159 @@
+.codeViewer {
+  color: var(--sapTextColor);
+}
+
+.findingContext { gap: 0.75rem; margin-bottom: 1rem; }
+.sapMFlexBox.findingGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.assessmentCard { min-width: 0; padding: 1rem; border: 1px solid var(--sapGroup_ContentBorderColor); border-radius: 0.25rem; background: var(--sapGroup_ContentBackground); }
+.assessmentCard-title { font-size: 1.125rem; margin-bottom: 1rem; }
+.assessmentCard-heading { gap: 1rem; }
+.sapMFlexBox.assessmentDetailsGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
+@media (max-width: 600px) {
+  .sapMFlexBox.findingGrid, .sapMFlexBox.assessmentDetailsGrid { grid-template-columns: minmax(0, 1fr); }
+}
+.assessmentField { margin-bottom: 1rem; }
+.assessmentField-label { color: var(--sapContent_LabelColor); font-size: 0.75rem; margin-bottom: 0.25rem; }
+.assessmentField-value { color: var(--sapTextColor); font-weight: normal; white-space: pre-wrap; }
+.assessmentBadge { display: inline-block; border-radius: 1rem; padding: 0.15rem 0.6rem; background: var(--sapNeutralBackground); color: var(--sapNeutralTextColor); }
+.assessmentBadge--negative { background: var(--sapNegativeBackground); color: var(--sapNegativeTextColor); }
+.assessmentBadge--warning { background: var(--sapCriticalBackground); color: var(--sapCriticalTextColor); }
+.assessmentBadge--positive { background: var(--sapPositiveBackground); color: var(--sapPositiveTextColor); }
+.codeViewer-empty { display: block; padding: 1rem; color: var(--sapContent_LabelColor); border: 1px solid var(--sapGroup_ContentBorderColor); border-radius: 0.25rem; background: var(--sapGroup_ContentBackground); }
+.proposedCode-label { display: block; color: var(--sapContent_LabelColor); font-size: 0.75rem; margin: 0.75rem 0 0.25rem; }
+
+.codeViewer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.codeViewer-issueLink,
+.codeViewer-copy {
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--sapButton_BorderColor);
+  border-radius: 0.25rem;
+  background: var(--sapButton_Background);
+  color: var(--sapButton_TextColor);
+  cursor: pointer;
+  font: inherit;
+}
+
+.codeViewer-issueLink:focus-visible,
+.codeViewer-copy:focus-visible,
+.codeViewer-scroll:focus-visible {
+  outline: 0.1875rem solid var(--sapContent_FocusColor);
+  outline-offset: 0.125rem;
+}
+
+.codeViewer-scroll {
+  max-height: 70vh;
+  max-width: 100%;
+  overflow: auto;
+  border: 1px solid var(--sapGroup_ContentBorderColor);
+  border-radius: 0.25rem;
+  background: var(--sapGroup_ContentBackground);
+  scrollbar-gutter: stable;
+}
+
+.codeViewer-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+  font-family: "Consolas", "Menlo", "Monaco", "Courier New", monospace;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  tab-size: 4;
+}
+
+.codeViewer-row {
+  height: 1.45em;
+}
+
+.codeViewer-gutter,
+.codeViewer-code {
+  height: 1.45em;
+  padding: 0;
+  border-top: 1px solid var(--sapGroup_ContentBorderColor);
+  font: inherit;
+  line-height: 1.45;
+  vertical-align: top;
+}
+
+.codeViewer-gutter {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: calc(1.5em + var(--code-gutter-width) + 1rem);
+  min-width: calc(1.5em + var(--code-gutter-width) + 1rem);
+  padding: 0 0.5rem;
+  border-right: 1px solid var(--sapGroup_ContentBorderColor);
+  background: var(--sapList_Background);
+  color: var(--sapContent_LabelColor);
+  text-align: right;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.codeViewer-marker {
+  display: inline-block;
+  width: 1.25em;
+  color: var(--sapNegativeColor);
+  font-weight: 700;
+  text-align: center;
+}
+
+.codeViewer-number {
+  display: inline-block;
+  min-width: var(--code-gutter-width);
+}
+
+.codeViewer-code {
+  padding: 0 0.75rem;
+  white-space: pre;
+  color: var(--sapTextColor);
+}
+
+.codeViewer-issue .codeViewer-gutter,
+.codeViewer-issue .codeViewer-code {
+  background: color-mix(in srgb, var(--sapNegativeColor) 20%, var(--sapGroup_ContentBackground));
+}
+
+.codeViewer-issue .codeViewer-code {
+  border-left: 0.25rem solid var(--sapNegativeColor);
+}
+
+.codeViewer-added .codeViewer-gutter,
+.codeViewer-added .codeViewer-code {
+  background: color-mix(in srgb, var(--sapPositiveColor) 18%, var(--sapGroup_ContentBackground));
+}
+
+.codeViewer-changed .codeViewer-gutter,
+.codeViewer-changed .codeViewer-code {
+  background: color-mix(in srgb, var(--sapInformativeColor) 18%, var(--sapGroup_ContentBackground));
+}
+
+.codeViewer-added .codeViewer-marker {
+  color: var(--sapPositiveColor);
+}
+
+.codeViewer-changed .codeViewer-marker {
+  color: var(--sapInformativeColor);
+}
+
+.codeViewer-flash .codeViewer-code,
+.codeViewer-flash .codeViewer-gutter {
+  animation: codeViewerFlash 1.2s ease-out;
+}
+
+@keyframes codeViewerFlash {
+  from {
+    background: color-mix(in srgb, var(--sapWarningColor) 45%, var(--sapGroup_ContentBackground));
+  }
+  to {
+    background: var(--sapGroup_ContentBackground);
+  }
+}

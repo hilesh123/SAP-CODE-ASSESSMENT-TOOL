@@ -1,0 +1,15 @@
+REPORT YMY_FIRST_PGM_MODULE.
+
+INCLUDE YMY_FIRST_PGM_MODULE_DD. "data declaration"
+
+INCLUDE YMY_FIRST_PGM_MODULE_SS. "selection screen"
+
+INCLUDE YMY_FIRST_PGM_MODULE_FD. "function decl"
+
+START-OF-SELECTION.
+
+
+
+PERFORM get_Data.
+PERFORM arrange_data.
+PERFORM display_Data.

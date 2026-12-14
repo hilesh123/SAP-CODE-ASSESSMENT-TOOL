@@ -1,0 +1,43 @@
+<core:FragmentDefinition
+  xmlns:core="sap.ui.core"
+  xmlns:m="sap.m"
+  xmlns:ui="assessment.app.control">
+  <m:VBox>
+    <m:MessageStrip text="Test mode" type="Warning" showIcon="true" visible="{= ${testMode} === true }" />
+    <m:FlexBox class="findingContext" wrap="Wrap" alignItems="Center">
+      <m:Text text="{= 'Line ' + ${line} }" visible="{= ${line} > 0 }" />
+    </m:FlexBox>
+    <m:VBox class="findingGrid">
+      <m:VBox class="assessmentCard">
+        <m:Title text="Details" level="H2" class="assessmentCard-title" />
+        <m:VBox class="assessmentDetailsGrid">
+          <ui:AssessmentField label="Object" value="{object_name}" />
+          <ui:AssessmentField label="Severity" value="{severity}" badge="true" />
+          <ui:AssessmentField label="Line" value="{line}" />
+          <ui:AssessmentField label="Status" value="{status}" badge="true" />
+          <ui:AssessmentField label="Check" value="{category}" category="true" />
+          <ui:AssessmentField label="Program purpose" value="{programPurpose}" />
+          <ui:AssessmentField label="Outcome" value="{outcome}" badge="true" />
+          <ui:AssessmentField label="Rule" value="{rule}" />
+          <ui:AssessmentField label="How to handle" value="{suggestedFix}" />
+        </m:VBox>
+        <ui:AssessmentField label="Message" value="{message}" />
+      </m:VBox>
+      <m:VBox class="assessmentCard">
+        <m:Title text="AI assessment" level="H2" class="assessmentCard-title" />
+        <core:Fragment fragmentName="assessment.app.ext.fragment.AIAssessment" type="XML" />
+      </m:VBox>
+      <m:VBox class="assessmentCard">
+        <m:HBox justifyContent="SpaceBetween" alignItems="Center" class="assessmentCard-heading">
+          <m:Title text="Current code" level="H2" class="assessmentCard-title" />
+          <m:Text text="{= 'Issue line ' + ${line} }" visible="{= ${line} > 0 }" />
+        </m:HBox>
+        <core:Fragment fragmentName="assessment.app.ext.fragment.CurrentCode" type="XML" />
+      </m:VBox>
+      <m:VBox class="assessmentCard proposedCodeCard">
+        <m:Title text="Proposed code" level="H2" class="assessmentCard-title" />
+        <core:Fragment fragmentName="assessment.app.ext.fragment.ProposedCode" type="XML" />
+      </m:VBox>
+    </m:VBox>
+  </m:VBox>
+</core:FragmentDefinition>

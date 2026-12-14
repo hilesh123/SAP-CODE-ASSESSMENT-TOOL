@@ -1,0 +1,61 @@
+REPORT YIDAREP2.
+*
+INCLUDE YIDACON1.                          "constants system/clients
+*
+TABLES:    DBTABLOG,
+           DD09L,
+           YIT_DATYP,
+           YIS_DATYP_TABLES.
+DATA       TAB_DATYP LIKE YIT_DATYP OCCURS 0 WITH HEADER LINE.
+DATA       TABNAME         LIKE YIT_DATYP-DATAB01.
+DATA       FLD_LNG         LIKE SY-FLENG.
+* activate protocoll flag in originalsystem
+* deactivate protocoll flag in other systems
+IF NOT SY-SYSID = CONST_ORIGINAL_SYSTEM.
+  LEAVE PROGRAM.
+ENDIF.
+DESCRIBE FIELD TABNAME LENGTH FLD_LNG.
+SELECT * FROM YIT_DATYP INTO TABLE TAB_DATYP WHERE DATYP <> SPACE.
+LOOP AT TAB_DATYP.
+  MOVE-CORRESPONDING TAB_DATYP TO YIS_DATYP_TABLES.
+  WHILE YIS_DATYP_TABLES <> SPACE.
+    TABNAME = YIS_DATYP_TABLES.
+    SHIFT YIS_DATYP_TABLES LEFT BY FLD_LNG PLACES.
+    CHECK TABNAME <> SPACE.
+    PERFORM PROTOCOL_DELETE USING TABNAME.
+  ENDWHILE.
+ENDLOOP.
+*----------------------------------------------------------------------*
+*    form protocol_delete
+*----------------------------------------------------------------------*
+FORM PROTOCOL_DELETE USING P_TABNAME.
+*
+  DATA  LOC_DEVICE    LIKE  SPRWR-DEVICE          VALUE  'T'.
+  DATA  LOC_ACT_MODE  LIKE  DDREFSTRUC-MODE       VALUE  '1'.
+  DATA  LOC_CNV_ORDER LIKE  DDREFSTRUC-CNV_ORDER.
+  DATA: BEGIN OF LOC_ACTPROTNAM,
+          PART1(18) TYPE C VALUE 'IDA_PROTOCOL_FLAG_',
+          TABNAME   LIKE YIT_DATYP-DATAB01,
+        END   OF LOC_ACTPROTNAM.
+  DATA  LOC_FLAG_CHANGE TYPE C.
+* ddic-entries technical feature
+  SELECT * FROM DD09L WHERE TABNAME = P_TABNAME.
+    CHECK NOT DD09L-PROTOKOLL IS INITIAL.
+    CLEAR DD09L-PROTOKOLL.
+    UPDATE DD09L.
+  ENDSELECT.
+* ddic-entries found / prot flag changed ?
+  IF SY-SUBRC IS INITIAL.
+*   activate technical features
+    LOC_ACTPROTNAM-TABNAME = P_TABNAME.
+    CALL FUNCTION 'DD_TABT_ACT'
+         EXPORTING
+            DEVICE        = LOC_DEVICE
+            PROTNAME      = LOC_ACTPROTNAM
+            TABNAME       = P_TABNAME
+            CNV_ORDER     = LOC_CNV_ORDER
+            ACT_MODE      = LOC_ACT_MODE.
+  ENDIF.
+* delete prot entries
+  DELETE FROM DBTABLOG WHERE TABNAME = P_TABNAME.
+ENDFORM. "protocol_set_reset.

@@ -1,0 +1,185 @@
+REPORT ZBV_AR01 .
+*
+* Archivcustomizing SAP Walldorf (Anzeige 4.5 - )
+* Bertram Vielsack 16.07.98
+*
+* Bertram Vielsack 27.07.98
+* dbhost in Pfad f r Logdatei
+*
+* Bertram Vielsack 03.01.99
+* check ob RFC-Destination <> SPACE
+*
+PARAMETERS:   DIR_PATH(200) LOWER CASE,
+              DBHOST(200) LOWER CASE.
+TABLES: TOAAR, FILENAMECI, PATH, RFCDES.
+*
+DATA:
+  LOG_AR_PATH(200),
+  BEGIN OF LOG_AR OCCURS 1,
+    LINE(255),
+  END OF LOG_AR,
+  I_TOAAR LIKE TOAAR OCCURS 1 WITH HEADER LINE,
+  I_PATH LIKE PATH OCCURS 1 WITH HEADER LINE,
+  PATHINTERN LIKE FILENAMECI-PATHINTERN,
+  DFIES_TAB0 LIKE DFIES OCCURS 1 WITH HEADER LINE,
+  DFIES_TAB LIKE DFIES OCCURS 1 WITH HEADER LINE.
+*
+FIELD-SYMBOLS:
+  <F>.
+*
+SELECT * FROM TOAAR INTO TABLE I_TOAAR.
+*
+PERFORM DDIF_FIELDINFO_GET TABLES DFIES_TAB0 USING 'TOAAR'.
+CHECK SY-SUBRC = 0.
+*
+LOOP AT I_TOAAR.
+  CONCATENATE DIR_PATH '/log/' SY-SYSID '_' DBHOST
+              '_' I_TOAAR-ARCHIV_ID '.log' INTO LOG_AR_PATH.
+  REFRESH LOG_AR.
+  CLEAR LOG_AR.
+*
+  LOOP AT DFIES_TAB0.
+    ASSIGN COMPONENT DFIES_TAB0-FIELDNAME
+           OF STRUCTURE I_TOAAR TO <F>.
+    IF <F> <> SPACE.
+      CONCATENATE 'TOAAR-' DFIES_TAB0-FIELDNAME '=' <F>
+                INTO LOG_AR-LINE.
+      APPEND LOG_AR.
+    ENDIF.
+  ENDLOOP.
+  LOG_AR-LINE = SPACE. APPEND LOG_AR.
+*
+  PATHINTERN = SPACE.
+  SELECT SINGLE * FROM FILENAMECI
+    WHERE FILEINTERN = I_TOAAR-BASICPATH.
+  IF SY-SUBRC = 0.
+    PERFORM DDIF_FIELDINFO_GET TABLES DFIES_TAB USING 'FILENAMECI'.
+    LOOP AT DFIES_TAB.
+      ASSIGN COMPONENT DFIES_TAB-FIELDNAME
+             OF STRUCTURE FILENAMECI TO <F>.
+      IF <F> <> SPACE.
+        CONCATENATE 'FILENAMECI-' DFIES_TAB-FIELDNAME '=' <F>
+                  INTO LOG_AR-LINE.
+        APPEND LOG_AR.
+      ENDIF.
+      IF DFIES_TAB-FIELDNAME = 'PATHINTERN'.
+        PATHINTERN = <F>.
+      ENDIF.
+    ENDLOOP.
+    LOG_AR-LINE = SPACE. APPEND LOG_AR.
+  ENDIF.
+*
+  PERFORM DDIF_FIELDINFO_GET TABLES DFIES_TAB USING 'PATH'.
+  SELECT * FROM PATH INTO TABLE I_PATH
+    WHERE PATHINTERN = PATHINTERN.
+  LOOP AT I_PATH.
+    LOOP AT DFIES_TAB.
+      ASSIGN COMPONENT DFIES_TAB-FIELDNAME
+             OF STRUCTURE I_PATH TO <F>.
+      IF <F> <> SPACE.
+        CONCATENATE 'PATH-' DFIES_TAB-FIELDNAME '=' <F>
+                  INTO LOG_AR-LINE.
+        APPEND LOG_AR.
+      ENDIF.
+    ENDLOOP.
+  ENDLOOP.
+  LOG_AR-LINE = SPACE. APPEND LOG_AR.
+*
+  PATHINTERN = SPACE.
+  SELECT SINGLE * FROM FILENAMECI
+    WHERE FILEINTERN = I_TOAAR-ARCHIVPATH.
+  IF SY-SUBRC = 0.
+    PERFORM DDIF_FIELDINFO_GET TABLES DFIES_TAB USING 'FILENAMECI'.
+    LOOP AT DFIES_TAB.
+      ASSIGN COMPONENT DFIES_TAB-FIELDNAME
+             OF STRUCTURE FILENAMECI TO <F>.
+      IF <F> <> SPACE.
+        CONCATENATE 'FILENAMECI-' DFIES_TAB-FIELDNAME '=' <F>
+                  INTO LOG_AR-LINE.
+        APPEND LOG_AR.
+      ENDIF.
+      IF DFIES_TAB-FIELDNAME = 'PATHINTERN'.
+        PATHINTERN = <F>.
+      ENDIF.
+    ENDLOOP.
+    LOG_AR-LINE = SPACE. APPEND LOG_AR.
+  ENDIF.
+*
+  PERFORM DDIF_FIELDINFO_GET TABLES DFIES_TAB USING 'PATH'.
+  SELECT * FROM PATH INTO TABLE I_PATH
+    WHERE PATHINTERN = PATHINTERN.
+  LOOP AT I_PATH.
+    LOOP AT DFIES_TAB.
+      ASSIGN COMPONENT DFIES_TAB-FIELDNAME
+             OF STRUCTURE I_PATH TO <F>.
+      IF <F> <> SPACE.
+        CONCATENATE 'PATH-' DFIES_TAB-FIELDNAME '=' <F>
+                  INTO LOG_AR-LINE.
+        APPEND LOG_AR.
+      ENDIF.
+    ENDLOOP.
+  ENDLOOP.
+  LOG_AR-LINE = SPACE. APPEND LOG_AR.
+*
+  IF I_TOAAR-RPC_SERVIC <> SPACE.
+    SELECT SINGLE * FROM RFCDES WHERE RFCDEST = I_TOAAR-RPC_SERVIC.
+    IF SY-SUBRC = 0.
+      PERFORM DDIF_FIELDINFO_GET TABLES DFIES_TAB USING 'RFCDES'.
+      LOOP AT DFIES_TAB.
+        ASSIGN COMPONENT DFIES_TAB-FIELDNAME
+               OF STRUCTURE RFCDES TO <F>.
+        IF <F> <> SPACE.
+          CONCATENATE 'RFCDES-' DFIES_TAB-FIELDNAME '=' <F>
+                    INTO LOG_AR-LINE.
+          APPEND LOG_AR.
+        ENDIF.
+      ENDLOOP.
+    ENDIF.
+  ENDIF.
+*
+*
+  PERFORM WRITE_LOG_AR.
+ENDLOOP.
+*
+*
+*
+*---------------------------------------------------------------------*
+*       FORM DDIF_FIELDINFO_GET                                       *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+*  -->  DFIES_TAB                                                     *
+*  -->  TAB                                                           *
+*---------------------------------------------------------------------*
+FORM DDIF_FIELDINFO_GET
+     TABLES DFIES_TAB STRUCTURE DFIES
+     USING TAB.
+  CALL FUNCTION 'DDIF_FIELDINFO_GET'
+       EXPORTING
+            TABNAME        = TAB
+       TABLES
+            DFIES_TAB      = DFIES_TAB
+       EXCEPTIONS
+            NOT_FOUND      = 1
+            INTERNAL_ERROR = 2
+            OTHERS         = 3.
+ENDFORM.
+*
+*---------------------------------------------------------------------*
+*       FORM WRITE_LOG_AR                                             *
+*---------------------------------------------------------------------*
+FORM WRITE_LOG_AR.
+  DELETE DATASET LOG_AR_PATH.
+  OPEN DATASET LOG_AR_PATH FOR OUTPUT IN TEXT MODE ENCODING DEFAULT.
+  IF SY-SUBRC <> 0.
+    WRITE: / 'Cannot open', LOG_AR_PATH INTENSIFIED, '!'.
+    EXIT.
+  ENDIF.
+  LOG_AR-LINE = '#'.
+  LOG_AR-LINE+2 = SY-REPID.
+  TRANSFER LOG_AR TO LOG_AR_PATH.
+  LOOP AT LOG_AR.
+    TRANSFER LOG_AR TO LOG_AR_PATH.
+  ENDLOOP.
+  CLOSE DATASET LOG_AR_PATH.
+ENDFORM.

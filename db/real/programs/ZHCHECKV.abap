@@ -1,0 +1,100 @@
+REPORT RHCHECKV.
+
+TABLES : OBJEC, GDSTR, GDSET, HRP1001.
+
+INFOTYPES : 1001 MODE N,
+            1001 NAME I1001 MODE N.
+INCLUDE FPH5ATOP.
+
+DATA : BEGIN OF U1001.
+        INCLUDE STRUCTURE P1001.
+DATA : END   OF U1001.
+DATA : I1001_COUNT TYPE P.
+
+DATA : RELA_COUNT       TYPE P.
+DATA : OBJECT_COUNT     TYPE P.
+
+PARAMETERS: TEST LIKE PP0C-TEST DEFAULT 'X'.
+
+INITIALIZATION.
+
+GET OBJEC.
+  OBJECT_COUNT = OBJECT_COUNT + 1.
+  CLEAR DUMMY.
+  PERFORM READ_INFTY(SAPDBPCH)
+                     TABLES I1001
+                     USING  OBJEC-PLVAR OBJEC-OTYPE
+                            OBJEC-OBJID RELA_INFTY DUMMY.
+  CLEAR DUMMY.
+  DESCRIBE TABLE I1001 LINES I1001_COUNT.
+  LOOP AT I1001.
+    PERFORM TURN_RELATION(SAPFH5AN) USING I1001-SCLAS SUBRC.
+    IF SUBRC EQ 0.
+      CLEAR U1001.
+      U1001 = I1001.
+      PERFORM INVERT_RELA_INFTY(SAPFH5AP) USING U1001.
+*     perform read_infty(sapdbpch)
+*        tables p1001
+*        using i1001-plvar i1001-sclas
+*              i1001-sobid
+*              rela_infty i1001-istat.
+      SELECT * FROM HRP1001 WHERE PLVAR EQ U1001-PLVAR
+*     loop at p1001 where plvar eq u1001-plvar
+                    AND   OTYPE EQ U1001-OTYPE
+                    AND   OBJID EQ U1001-OBJID
+                    AND   INFTY EQ U1001-INFTY
+                    AND   RSIGN EQ U1001-RSIGN
+                    AND   RELAT EQ U1001-RELAT
+                    AND   ISTAT EQ U1001-ISTAT
+                    AND   PRIOX EQ U1001-PRIOX
+                    AND   VARYF EQ U1001-VARYF
+                    AND   BEGDA EQ U1001-BEGDA
+                    AND   ENDDA EQ U1001-ENDDA
+                    AND   SEQNR EQ U1001-SEQNR
+                    AND   SCLAS EQ U1001-SCLAS
+                    AND   SOBID EQ U1001-SOBID.
+        EXIT.
+*     endloop.
+      ENDSELECT.
+      IF SY-SUBRC GT 0.
+        IF TEST EQ SPACE.
+          PERFORM INSERT_INFTY_DIRECT(SAPFH5AP) USING U1001 'B' SUBRC.
+        ENDIF.
+        PERFORM ERROR_RELA.
+      ENDIF.
+    ENDIF.
+  ENDLOOP.
+
+END-OF-SELECTION.
+  IF TEST EQ SPACE.
+    PERFORM UPDATE_PLOG(SAPFH5AP).
+  ENDIF.
+
+  NEW-PAGE.
+  SUMMARY.
+  WRITE : / 'Gepruefte Objekte'(001),             40 OBJECT_COUNT.
+  WRITE : / 'Fehler Konsistenz Verknuepfung'(008),40 RELA_COUNT.
+  IF TEST EQ SPACE.
+    WRITE : / '--> Umkehrungen hinzugef gt'(INV).
+  ENDIF.
+
+FORM SHOW_ERROR.
+  SUMMARY.
+  RESERVE 4 LINES.
+  WRITE : / OBJEC-PLVAR, OBJEC-OTYPE, OBJEC-OBJID,
+            26 OBJEC-ISTAT, OBJEC-BEGDA DD/MM/YYYY,
+            OBJEC-ENDDA DD/MM/YYYY, OBJEC-SHORT.
+  DETAIL.
+  WRITE : /16 I1001-INFTY, I1001-RSIGN, I1001-RELAT, I1001-ISTAT,
+              I1001-BEGDA DD/MM/YYYY,
+              I1001-ENDDA DD/MM/YYYY,
+              I1001-VARYF.
+  SUMMARY.
+ENDFORM.
+
+FORM ERROR_RELA.
+  RELA_COUNT = RELA_COUNT + 1.
+  PERFORM SHOW_ERROR.
+  WRITE : / 'Fehler : Konsistenz Verknuepfung'(009).
+  ULINE.
+ENDFORM.

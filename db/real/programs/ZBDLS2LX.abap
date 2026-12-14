@@ -1,0 +1,326 @@
+REPORT ZBDLS2LX MESSAGE-ID B1.
+
+TABLES: TADIR, TDEVC, TDEVCT, DF14L, DF14T, DD02L, DD03L.
+
+* tables whose field refered to domain LOGSYS
+* <REPEAT_LS_TAB>
+TABLES &TABNAME.
+* <ENDREPEAT_LS_TAB>
+*&
+* tables whose field refered to domain EDI_PARNUM
+* <REPEAT_PN_TAB>
+TABLES &TABNAME.
+* <ENDREPEAT_PN_TAB>
+
+CONSTANTS MEMORY_ID(10) VALUE 'MY_TABLES'.
+
+DATA: BEGIN OF STATISTICS OCCURS 0,
+        TABNAME LIKE DD03L-TABNAME,
+        FLDNAME LIKE DD03L-FIELDNAME,
+        COUNT_0 LIKE SY-DBCNT,
+        COUNT_1 LIKE SY-DBCNT,
+      END OF STATISTICS.
+
+DATA: TAB_INDEX LIKE SY-TABIX,
+      TEXT1(72),
+      TEXT2(72).
+
+DATA: TABLENAME LIKE DD03L-TABNAME.
+DATA: OBJ_NAME LIKE TADIR-OBJ_NAME.
+DATA: COMPNAME LIKE DF14L-PS_POSID,
+      COMPTEXT LIKE DF14T-NAME.
+
+SELECTION-SCREEN
+  BEGIN OF BLOCK B1 WITH FRAME TITLE TEXT-A10 NO INTERVALS.
+SELECTION-SCREEN SKIP 1.
+PARAMETER M_CLIENT LIKE T000-MANDT OBLIGATORY DEFAULT '800'.
+PARAMETER M_LS LIKE TBDLS-LOGSYS OBLIGATORY.
+PARAMETER ACT_LS LIKE TBDLS-LOGSYS OBLIGATORY.
+PARAMETER NEW_LS LIKE TBDLS-LOGSYS OBLIGATORY.
+SELECTION-SCREEN SKIP 1.
+PARAMETER TEST AS CHECKBOX DEFAULT 'X'.
+SELECTION-SCREEN: END OF BLOCK B1.
+SELECTION-SCREEN SKIP 1.
+
+SELECTION-SCREEN
+  BEGIN OF BLOCK B2 WITH FRAME TITLE TEXT-A20 NO INTERVALS.
+SELECTION-SCREEN SKIP 1.
+  PARAMETERS: SYSALL RADIOBUTTON GROUP RB1,
+              CLIALL RADIOBUTTON GROUP RB1.
+SELECTION-SCREEN: END OF BLOCK B2.
+
+INITIALIZATION.
+
+* Select logical system of master client from client-table
+  SELECT SINGLE * FROM T000 WHERE MANDT = M_CLIENT.
+  IF SY-SUBRC <> 0.
+    MESSAGE E519 WITH 'Master client does not exist in T000'.
+  ELSEIF T000-LOGSYS IS INITIAL.
+    MESSAGE E519 WITH 'Log. System of master client not found'.
+  ELSE.
+    M_LS = T000-LOGSYS.
+  ENDIF.
+
+  IF ACT_LS IS INITIAL.
+    CALL FUNCTION 'OWN_LOGICAL_SYSTEM_GET'
+         IMPORTING
+              OWN_LOGICAL_SYSTEM             = ACT_LS
+         EXCEPTIONS
+              OWN_LOGICAL_SYSTEM_NOT_DEFINED = 1
+              OTHERS                         = 2.
+
+    IF SY-SUBRC <> 0.
+      CLEAR ACT_LS.
+    ENDIF.
+  ENDIF.
+
+AT SELECTION-SCREEN.
+  AUTHORITY-CHECK OBJECT 'B_ALE_LSYS'
+      ID 'LOGSYS' FIELD M_LS.
+  IF SY-SUBRC <> 0.
+    MESSAGE E125 WITH 'B_ALE_LSYS' 'LOGSYS =' M_LS ''.
+  ENDIF.
+  SELECT SINGLE * FROM TBDLS WHERE LOGSYS = M_LS.
+  IF SY-SUBRC <> 0.
+    MESSAGE E519 WITH M_LS 'does not exits!'.            "#EC NOTEXT
+  ENDIF.
+
+  AUTHORITY-CHECK OBJECT 'B_ALE_LSYS'
+      ID 'LOGSYS' FIELD ACT_LS.
+  IF SY-SUBRC <> 0.
+    MESSAGE E125 WITH 'B_ALE_LSYS' 'LOGSYS =' ACT_LS ''.
+  ENDIF.
+  SELECT SINGLE * FROM TBDLS WHERE LOGSYS = ACT_LS.
+  IF SY-SUBRC <> 0.
+    MESSAGE I519 WITH ACT_LS 'still does not exist!'.      "#EC NOTEXT
+  ENDIF.
+
+  AUTHORITY-CHECK OBJECT 'B_ALE_LSYS'
+      ID 'LOGSYS' FIELD NEW_LS.
+  IF SY-SUBRC <> 0.
+    MESSAGE E125 WITH 'B_ALE_LSYS' 'LOGSYS =' NEW_LS ''.
+  ENDIF.
+  SELECT SINGLE * FROM TBDLS WHERE LOGSYS = NEW_LS.
+  IF SY-SUBRC = 0.
+    MESSAGE W519 WITH NEW_LS 'exits already!'.            "#EC NOTEXT
+  ENDIF.
+
+START-OF-SELECTION.
+
+  IF NOT TEST IS INITIAL.
+    CLEAR STATISTICS. REFRESH STATISTICS.
+    PERFORM RELEVANT_TABLES_DETERMINE TABLES STATISTICS.
+    IF NOT STATISTICS[] IS INITIAL.
+      EXPORT STATISTICS TO MEMORY ID MEMORY_ID.
+      SKIP.
+      WRITE: /2 'Table name',          "#EC NOTEXT
+             25 'Field name',          "#EC NOTEXT
+             40 'No. of entries',      "#EC NOTEXT
+             57 'Component'.
+      ULINE.
+      LOOP AT STATISTICS.
+        AT NEW TABNAME.
+          WRITE: /2 STATISTICS-TABNAME.
+* insert by IDES
+          PERFORM READ_COMPONENT_INFO USING STATISTICS-TABNAME
+                                            COMPNAME
+                                            COMPTEXT.
+          WRITE: 57 COMPNAME, 74 COMPTEXT.
+* end insert.
+        ENDAT.
+        WRITE: 25 STATISTICS-FLDNAME,
+               40 STATISTICS-COUNT_0.
+        NEW-LINE.
+      ENDLOOP.
+    ENDIF.
+  ELSE.
+    IMPORT STATISTICS FROM MEMORY ID MEMORY_ID.
+    IF SY-SUBRC <> 0.
+      CLEAR STATISTICS. REFRESH STATISTICS.
+      PERFORM RELEVANT_TABLES_DETERMINE TABLES STATISTICS.
+    ENDIF.
+    IF NOT STATISTICS[] IS INITIAL.
+      PERFORM RELEVANT_TABLES_MODIFY TABLES STATISTICS.
+      FREE MEMORY ID MEMORY_ID.
+      SKIP.
+      WRITE: /2 'Table name',                              "#EC NOTEXT
+             32 'Field name',                              "#EC NOTEXT
+             49 'No. of relevant entries',                 "#EC NOTEXT
+             74 'No. of mapped entries'.                   "#EC NOTEXT
+      ULINE.
+      LOOP AT STATISTICS.
+        AT NEW TABNAME.
+          WRITE: /2 STATISTICS-TABNAME.
+        ENDAT.
+        WRITE: 32 STATISTICS-FLDNAME,
+               62 STATISTICS-COUNT_0,
+               85 STATISTICS-COUNT_1.
+        NEW-LINE.
+      ENDLOOP.
+    ENDIF.
+  ENDIF.
+
+*&---------------------------------------------------------------------*
+*&       Form  RELEVANT_TABLES_DETERMINE
+*&---------------------------------------------------------------------*
+FORM RELEVANT_TABLES_DETERMINE TABLES STATISTICS STRUCTURE STATISTICS.
+
+* <REPEAT_LS_FLD>
+  SELECT COUNT(*) FROM &TABNAME
+                        WHERE &FLDNAME = NEW_LS.
+  IF SY-DBCNT > 0.
+    TEXT1 = '&1 exits alreadly in table &2, field &3.'.   "#EC NOTEXT
+    REPLACE '&1' WITH NEW_LS INTO TEXT1.
+    REPLACE '&2' WITH '&TABNAME' INTO TEXT1.
+    REPLACE '&3' WITH '&FLDNAME' INTO TEXT1.
+    CONDENSE TEXT1.
+    TEXT2 = 'Should the mapping continue?'.                "#EC NOTEXT
+    CALL FUNCTION 'POPUP_TO_CONFIRM_STEP'
+         EXPORTING
+              DEFAULTOPTION  = 'Y'
+              TEXTLINE1      = TEXT1
+              TEXTLINE2      = TEXT2
+              TITEL          = 'Checking System Name'      "#EC NOTEXT
+              START_COLUMN   = 6
+              START_ROW      = 3
+              CANCEL_DISPLAY = ' '.
+    IF SY-UCOMM <> 'YES'.
+      REFRESH STATISTICS.
+      EXIT.
+    ENDIF.
+  ENDIF.
+  SELECT COUNT(*) FROM &TABNAME
+                        WHERE &FLDNAME = ACT_LS.
+  CLEAR STATISTICS.
+  STATISTICS-TABNAME = '&TABNAME'.
+  STATISTICS-FLDNAME = '&FLDNAME'.
+  STATISTICS-COUNT_0 = SY-DBCNT.
+  APPEND STATISTICS.
+
+* <ENDREPEAT_LS_FLD>
+*&
+* <REPEAT_PN_FLD>
+  SELECT COUNT(*) FROM &TABNAME
+                        WHERE &FLDNAME = NEW_LS.
+  IF SY-SUBRC = 0 AND SY-DBCNT > 0.
+    TEXT1 = '&1 exits alreadly in table &2, field &3.'.   "#EC NOTEXT
+    REPLACE '&1' WITH NEW_LS INTO TEXT1.
+    REPLACE '&2' WITH '&TABNAME' INTO TEXT1.
+    REPLACE '&3' WITH '&FLDNAME' INTO TEXT1.
+    CONDENSE TEXT1.
+    TEXT2 = 'Should the mapping continue?'.                "#EC NOTEXT
+    CALL FUNCTION 'POPUP_TO_CONFIRM_STEP'
+         EXPORTING
+              DEFAULTOPTION  = 'Y'
+              TEXTLINE1      = TEXT1
+              TEXTLINE2      = TEXT2
+              TITEL          = 'Checking System Name'      "#EC NOTEXT
+              START_COLUMN   = 6
+              START_ROW      = 3
+              CANCEL_DISPLAY = ' '.
+    IF SY-UCOMM <> 'YES'.
+      REFRESH STATISTICS.
+      EXIT.
+    ENDIF.
+  ENDIF.
+  SELECT COUNT(*) FROM &TABNAME
+                        WHERE &FLDNAME = ACT_LS.
+  CLEAR STATISTICS.
+  STATISTICS-TABNAME = '&TABNAME'.
+  STATISTICS-FLDNAME = '&FLDNAME'.
+  STATISTICS-COUNT_0 = SY-DBCNT.
+  APPEND STATISTICS.
+
+* <ENDREPEAT_PN_FLD>
+ENDFORM.                               " RELEVANT_TABLES_DETERMINE
+
+*&---------------------------------------------------------------------*
+*&       Form  RELEVANT_TABLES_MODIFY
+*&---------------------------------------------------------------------*
+FORM RELEVANT_TABLES_MODIFY TABLES STATISTICS STRUCTURE STATISTICS.
+
+* <REPEAT_LS_FLD>
+  READ TABLE STATISTICS WITH KEY TABNAME = '&TABNAME'
+                                 FLDNAME = '&FLDNAME'.
+  IF SY-SUBRC = 0 AND STATISTICS-COUNT_0 > 0.
+    TAB_INDEX = SY-TABIX.
+    UPDATE &TABNAME SET &FLDNAME = NEW_LS
+                        WHERE &FLDNAME = ACT_LS.
+    STATISTICS-COUNT_1 = STATISTICS-COUNT_1 + SY-DBCNT.
+    IF SY-DBCNT = 0.
+      SELECT * FROM &TABNAME WHERE &FLDNAME = ACT_LS.
+        DELETE &TABNAME.
+        &TABNAME-&FLDNAME = NEW_LS.
+        INSERT &TABNAME.
+        STATISTICS-COUNT_1 = STATISTICS-COUNT_1 + 1.
+      ENDSELECT.
+    ENDIF.
+    MODIFY STATISTICS INDEX TAB_INDEX.
+  ENDIF.
+
+* <ENDREPEAT_LS_FLD>
+*&
+* <REPEAT_PN_FLD>
+  READ TABLE STATISTICS WITH KEY TABNAME = '&TABNAME'
+                                 FLDNAME = '&FLDNAME'.
+  IF SY-SUBRC = 0 AND STATISTICS-COUNT_0 > 0.
+    TAB_INDEX = SY-TABIX.
+    MOVE 'As partnernumber &1 exists in table &2, field &3.' "#EC NOTEXT
+          TO TEXT1.
+    REPLACE '&1' WITH ACT_LS INTO TEXT1.
+    REPLACE '&2' WITH '&TABNAME' INTO TEXT1.
+    REPLACE '&3' WITH '&FLDNAME' INTO TEXT1.
+    CONDENSE TEXT1.
+    TEXT2 = 'Should &1 be mapped to &2?'.                  "#EC NOTEXT
+    REPLACE '&1' WITH ACT_LS INTO TEXT2.
+    REPLACE '&2' WITH NEW_LS INTO TEXT2.
+    CONDENSE TEXT2.
+    CALL FUNCTION 'POPUP_TO_CONFIRM_STEP'
+         EXPORTING
+              DEFAULTOPTION  = 'Y'
+              TEXTLINE1      = TEXT1
+              TEXTLINE2      = TEXT2
+              TITEL          = 'Mapping System Name'       "#EC NOTEXT
+              START_COLUMN   = 6
+              START_ROW      = 3
+              CANCEL_DISPLAY = ' '.
+    IF SY-UCOMM = 'YES'.
+      UPDATE &TABNAME SET &FLDNAME = NEW_LS
+                          WHERE &FLDNAME = ACT_LS.
+      STATISTICS-COUNT_1 = STATISTICS-COUNT_1 + SY-DBCNT.
+      IF SY-DBCNT = 0.
+        SELECT * FROM &TABNAME WHERE &FLDNAME = ACT_LS.
+          DELETE &TABNAME.
+          &TABNAME-&FLDNAME = NEW_LS.
+          INSERT &TABNAME.
+          STATISTICS-COUNT_1 = STATISTICS-COUNT_1 + 1.
+        ENDSELECT.
+      ENDIF.
+      MODIFY STATISTICS INDEX TAB_INDEX.
+    ENDIF.
+  ENDIF.
+
+* <ENDREPEAT_PN_FLD>
+ENDFORM.                               " RELEVANT_TABLES_MODIFY
+*---------------------------------------------------------------------*
+*  -->  OBJ_NAME                                                      *
+*  -->  COMPONENT                                                     *
+*  -->  COMP_TEXT                                                     *
+*---------------------------------------------------------------------*
+FORM READ_COMPONENT_INFO USING OBJ_NAME COMPONENT COMP_TEXT.
+  DATA: OBJNAME LIKE TADIR-OBJ_NAME.
+  OBJNAME = OBJ_NAME.
+  SELECT SINGLE * FROM TADIR WHERE PGMID EQ 'R3TR'
+                             AND   OBJECT EQ 'TABL'
+                             AND   OBJ_NAME EQ OBJNAME.
+  CHECK SY-SUBRC EQ 0.
+  SELECT SINGLE * FROM TDEVC WHERE DEVCLASS EQ TADIR-DEVCLASS.
+  CHECK SY-SUBRC EQ 0.
+  SELECT SINGLE * FROM DF14L WHERE FCTR_ID EQ TDEVC-COMPONENT
+                             AND   AS4LOCAL EQ 'A'.
+  COMPONENT = DF14L-PS_POSID.
+  SELECT SINGLE * FROM DF14T WHERE LANGU EQ SY-LANGU
+                             AND   FCTR_ID EQ TDEVC-COMPONENT
+                             AND   AS4LOCAL EQ 'A'.
+  COMP_TEXT = DF14T-NAME.
+ENDFORM.

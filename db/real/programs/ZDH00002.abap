@@ -1,0 +1,10 @@
+REPORT ZDH00002.
+
+TABLES: COKA.
+
+*ELECT * FROM COKA
+*                  WHERE GJAHR = '1997'
+*                  AND   OBJNR LIKE 'KS2000%'.
+* WRITE: / COKA-OBJNR.
+* DELETE COKA.
+*NDSELECT.

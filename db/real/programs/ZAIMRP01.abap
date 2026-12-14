@@ -1,0 +1,55 @@
+*--------------------------------------------------------------------*
+* ZAIMRP01                                                           *
+*--------------------------------------------------------------------*
+REPORT ZAIMRP01.
+
+TABLES: IMTP, IMPR, BPGE, BPJA.
+
+DATA: XIMTP LIKE IMTP OCCURS 0 WITH HEADER LINE.
+DATA: XIMPR LIKE IMPR OCCURS 0 WITH HEADER LINE.
+
+DATA: FLG_BUDGTYPE.
+
+SELECT * FROM IMTP INTO TABLE XIMTP
+  WHERE ( CAPEX NE ' ' AND
+          CAPEX NE 'X' ).
+
+LOOP AT XIMTP.
+  CLEAR FLG_BUDGTYPE.
+  REFRESH XIMPR.
+  SELECT * FROM IMPR INTO TABLE XIMPR
+    WHERE PRNAM EQ XIMTP-PRNAM
+    AND   GJAHR EQ XIMTP-GJAHR.
+  LOOP AT XIMPR.
+    SELECT COUNT(*) FROM BPGE
+      WHERE OBJNR EQ XIMPR-OBJNR
+      AND   POSIT NE SPACE.
+    IF SY-DBCNT > 0.
+       FLG_BUDGTYPE = 'X'.
+       EXIT.
+    ENDIF.
+    SELECT COUNT(*) FROM BPJA
+      WHERE OBJNR EQ XIMPR-OBJNR
+      AND   POSIT NE SPACE.
+    IF SY-DBCNT > 0.
+       FLG_BUDGTYPE = 'X'.
+       EXIT.
+    ENDIF.
+    SELECT COUNT(*) FROM BPJA
+      WHERE OBJNR EQ XIMPR-OBJNR
+      AND   POSIT NE SPACE.
+    IF SY-DBCNT > 0.
+       FLG_BUDGTYPE = 'X'.
+       EXIT.
+    ENDIF.
+  ENDLOOP.
+  IF FLG_BUDGTYPE EQ 'X'.
+     UPDATE IMTP SET   CAPEX = 'X'
+                 WHERE PRNAM EQ XIMTP-PRNAM
+                 AND   GJAHR EQ XIMTP-GJAHR.
+  ELSE.
+     UPDATE IMTP SET   CAPEX = ' '
+                 WHERE PRNAM EQ XIMTP-PRNAM
+                 AND   GJAHR EQ XIMTP-GJAHR.
+  ENDIF.
+ENDLOOP.
